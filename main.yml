@@ -1,0 +1,4 @@
+---
+
+- ansible.builtin.import_playbook: playbooks/terminal_setup.yml
+  

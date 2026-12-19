@@ -1,0 +1,22 @@
+---
+
+- name: terminal_setup - Установка и настройка терминала
+  hosts: localhost
+  connection: local
+
+  tasks:
+
+    - name: Устанавливаем пакеты
+      become: true
+      ansible.builtin.package:
+        name:
+          - kitty
+          - eza
+        state: present
+
+    - name: Добавляем алиасы в bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        marker: "# {mark} EZA CONFIG"
+        block: "{{ lookup('ansible.builtin.file', playbook_dir + '/../files/bash/eza_bashrc.sh') }}"
