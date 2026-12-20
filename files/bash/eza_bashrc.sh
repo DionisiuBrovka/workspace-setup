@@ -4,15 +4,15 @@ if command -v eza >/dev/null 2>&1; then
 
     alias l='eza -l --icons=auto --group-directories-first'
 
-    alias ll='eza -lh --icons=auto --group-directories-first --git'
+    alias ll='eza -l --icons=auto --group-directories-first --git'
 
-    alias la='eza -lah --icons=auto --group-directories-first --git'
+    alias la='eza -la --icons=auto --group-directories-first --git'
 
     alias lt='eza -T --level=3 --icons=auto --group-directories-first'
 
     alias lta='eza -Ta --level=3 --icons=auto --group-directories-first'
 
-    alias lg='eza -lah --git --icons=auto --time-style=relative'
+    alias lg='eza -la --git --icons=auto --time-style=relative'
 
     alias ld='eza -D --icons=auto'
 
