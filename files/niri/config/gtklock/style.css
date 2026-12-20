@@ -1,0 +1,57 @@
+window {
+    font-family: "@font@", monospace;
+    font-size: 15px;
+    color: #@text@;
+    background-color: #@background@;
+    background-image: linear-gradient(to bottom, rgba(17,19,22,0.52), rgba(17,19,22,0.82)),
+                      url("@wallpaper@");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+#clock-label {
+    font-size: 104px;
+    font-weight: 700;
+    letter-spacing: -3px;
+    color: #@text@;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.4);
+}
+#date-label {
+    color: #8ff0a4;
+    font-size: 22px;
+    font-weight: 600;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+}
+#body-grid {
+    margin-top: 28px;
+    padding: 22px 26px;
+    background: @rgba@;
+    border: 1px solid #454549;
+    border-radius: @radius@px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+entry, button {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: @inner@px;
+    box-shadow: none;
+    text-shadow: none;
+}
+entry {
+    background: #@background@;
+    color: #@text@;
+    caret-color: #@accent@;
+    border: 2px solid #454549;
+}
+entry:focus { border-color: #@focus@; }
+entry selection { background: #@selection@; color: #ffffff; }
+button {
+    background: #@focus@;
+    color: #111914;
+    font-weight: bold;
+    border: none;
+}
+button:hover { background: #@accent@; }
+button:active { background: #26a269; }
+#error-label { color: #ff7b63; }
+#warning-label { color: #f9f06b; }

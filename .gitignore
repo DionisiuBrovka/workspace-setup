@@ -1,0 +1,5 @@
+# Локальные файлы Ansible и Python
+*.retry
+__pycache__/
+*.py[cod]
+.venv/

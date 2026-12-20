@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=FiraNiri
+Comment=FiraCode Nerd Font for Fuzzel
+Directories=36x36/apps
+
+[36x36/apps]
+Size=36
+Type=Scalable
+MinSize=8
+MaxSize=128
+Context=Applications

@@ -2,3 +2,5 @@
 
 - ansible.builtin.import_playbook: playbooks/terminal_setup.yml
 - ansible.builtin.import_playbook: playbooks/3d_print_setup.yml
+- ansible.builtin.import_playbook: playbooks/niri_setup.yml
+  tags: [never, niri]

@@ -1,0 +1,10 @@
+layout {
+    gaps 10
+    default-column-width { proportion 0.5; }
+    focus-ring {
+        width @ring_width@
+        active-color "#@focus@"
+        inactive-color "#00000000"
+    }
+    background-color "#@background@"
+}

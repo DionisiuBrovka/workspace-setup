@@ -1,0 +1,10 @@
+binds {
+    Mod+Shift+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+Shift+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+Shift+WheelScrollLeft cooldown-ms=150 { focus-workspace-up; }
+    Mod+Shift+WheelScrollRight cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=90 { focus-column-left; }
+    Mod+WheelScrollDown cooldown-ms=90 { focus-column-right; }
+    Mod+WheelScrollLeft cooldown-ms=90 { focus-column-left; }
+    Mod+WheelScrollRight cooldown-ms=90 { focus-column-right; }
+}

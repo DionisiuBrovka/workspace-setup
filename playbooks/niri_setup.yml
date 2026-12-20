@@ -1,0 +1,105 @@
+---
+- name: niri_setup - Дополнительный сеанс Niri рядом с GNOME
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars:
+    niri_dir: "{{ playbook_dir }}/../files/niri"
+    niri_share: "{{ ansible_facts['env']['HOME'] }}/.local/share"
+
+  tasks:
+    - name: Проверяем окружение пользователя
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Fedora'
+          - ansible_facts['user_uid'] | int != 0
+        fail_msg: Запустите playbook от обычного пользователя Fedora с ключом -K.
+
+    - name: Устанавливаем Niri и компоненты сеанса Wayland
+      become: true
+      ansible.builtin.package:
+        name:
+          - niri
+          - xwayland-satellite
+          - xdg-desktop-portal
+          - xdg-desktop-portal-gnome
+          - xdg-desktop-portal-gtk
+          - kitty
+          - waybar
+          - fuzzel
+          - mako
+          - swaybg
+          - swayidle
+          - gtklock
+          - lxpolkit
+          - wl-clipboard
+          - wireplumber
+          - playerctl
+          - foot
+          - nautilus
+          - xdg-terminal-exec
+          - pulseaudio-utils
+          - libnotify
+          - gnome-calendar
+          - gnome-control-center
+          - gnome-system-monitor
+          - iproute
+          - bluez
+          - jq
+          - python3-gobject
+          - python3-cairo
+          - python3-pillow
+          - gtk3
+          - gtk-layer-shell
+          - fontconfig
+          - rsync
+        state: present
+      register: niri_packages
+      tags: [niri_packages]
+
+    - name: Проверяем регистрацию сеанса Niri в GDM
+      ansible.builtin.command:
+        argv: [grep, -qx, 'Exec=niri-session', /usr/share/wayland-sessions/niri.desktop]
+      changed_when: false
+
+    - name: Настраиваем профиль от имени пользователя
+      when: not ansible_check_mode or not niri_packages.changed | default(false)
+      block:
+        - name: Проверяем профиль и зависимости перед установкой
+          ansible.builtin.command:
+            argv: ["{{ niri_dir }}/setup.sh", check]
+          check_mode: false
+          changed_when: false
+
+        - name: Устанавливаем шрифты и значки без удаления других файлов
+          ansible.builtin.command:
+            cmd: >-
+              rsync --recursive --checksum --itemize-changes --mkpath
+              {{ '--dry-run' if ansible_check_mode else '' }}
+              {{ (niri_dir + '/share/') | quote }} {{ (niri_share + '/') | quote }}
+          check_mode: false
+          register: niri_assets
+          changed_when: niri_assets.stdout | length > 0
+
+        - name: Обновляем кеш шрифтов FiraCode
+          ansible.builtin.command:
+            argv: [fc-cache, -f, "{{ niri_share }}/fonts/FiraCodeNerdFont"]
+          when: "'fonts/' in niri_assets.stdout"
+          changed_when: true
+
+        - name: Применяем профиль с резервной копией или показываем изменения
+          ansible.builtin.command:
+            argv: ["{{ niri_dir }}/setup.sh", "{{ 'diff' if ansible_check_mode else 'apply' }}"]
+          environment:
+            NIRI_SETUP_OFFLINE: "1"
+          check_mode: false
+          register: niri_profile
+          changed_when: >-
+            ('Настройки уже совпадают.' not in niri_profile.stdout)
+            if not ansible_check_mode else (niri_profile.stdout_lines | length > 1)
+
+        - name: Показываем результат установки
+          ansible.builtin.debug:
+            var: niri_profile.stdout_lines
+          when: not ansible_check_mode or ansible_diff_mode

@@ -1,0 +1,85 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin": "10 10 0 10",
+  "spacing": 9,
+  "modules-left": ["custom/menu", "niri/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["tray", "custom/handy", "niri/language", "pulseaudio", "pulseaudio#mic", "network", "idle_inhibitor", "custom/controls", "custom/notifications", "custom/power"],
+  "custom/menu": {
+    "format": "  Приложения",
+    "on-click": "\"$HOME/.config/niri/desktop.py\" apps"
+  },
+  "niri/workspaces": {
+    "format": "{index}",
+    "all-outputs": false,
+    "enable-bar-scroll": false,
+    "on-scroll-up": "niri msg action focus-workspace-up",
+    "on-scroll-down": "niri msg action focus-workspace-down"
+  },
+  "clock": {
+    "format": "{:%a, %d %b  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "on-click": "gnome-calendar",
+    "on-click-right": "\"$HOME/.config/niri/desktop.py\" media"
+  },
+  "tray": {"spacing": 9},
+  "niri/language": {"format": "{short}", "on-click": "niri msg action switch-layout next"},
+  "pulseaudio": {
+    "format": "  {volume}%",
+    "format-muted": "  Без звука",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "\"$HOME/.config/niri/desktop.py\" sound",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 3%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%-"
+  },
+  "pulseaudio#mic": {
+    "format": "{format_source}",
+    "format-muted": "{format_source}",
+    "format-source": "",
+    "format-source-muted": "",
+    "tooltip-format": "Микрофон · {source_volume}%",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-click-right": "\"$HOME/.config/niri/desktop.py\" mic",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 3%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 3%-"
+  },
+  "custom/handy": {
+    "exec": "\"$HOME/.config/niri/desktop.py\" handy-status",
+    "interval": 2,
+    "hide-empty-text": true,
+    "tooltip-format": "Handy использует микрофон",
+    "on-click": "\"$HOME/.config/niri/desktop.py\" handy"
+  },
+  "network": {
+    "format-ethernet": "󰈀  LAN",
+    "format-wifi": "  {essid}",
+    "max-length": 18,
+    "format-disconnected": "Нет сети",
+    "on-click": "\"$HOME/.config/niri/desktop.py\" network",
+    "on-click-right": "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center wifi"
+  },
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {"activated": "", "deactivated": ""},
+    "tooltip-format-activated": "Автоблокировка приостановлена",
+    "tooltip-format-deactivated": "Автоблокировка включена"
+  },
+  "custom/controls": {
+    "format": "",
+    "tooltip-format": "Быстрые настройки · Super+A",
+    "on-click": "\"$HOME/.config/niri/desktop.py\" controls",
+    "on-click-right": "\"$HOME/.config/niri/desktop.py\" resources"
+  },
+  "custom/notifications": {
+    "format": "",
+    "tooltip-format": "Уведомления · Super+N",
+    "on-click": "\"$HOME/.config/niri/desktop.py\" notifications"
+  },
+  "custom/power": {
+    "format": "",
+    "tooltip-format": "Питание и сеанс · Super+P",
+    "on-click": "\"$HOME/.config/niri/desktop.py\" power"
+  }
+}
