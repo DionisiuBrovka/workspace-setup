@@ -1,8 +1,8 @@
 # Личные значения можно переопределять через -e @local.yml
 computer_name: home-pc
 home_dir: "{{ ansible_facts.env.HOME }}"
-git_name: ""
-git_email: ""
+git_name: "Dionisiu Brovka"
+git_email: "dionisiu.brovka@gmail.com"
 
 # Откройте флешку secrets_vault в файловом менеджере.
 vault_dir: "/run/media/{{ ansible_facts.user_id }}/secrets_vault/workspace-setup"

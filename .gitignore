@@ -11,3 +11,6 @@ __pycache__/
 *.key
 **/opencode/service.json
 **/opencode/auth.json
+
+# Хранилища obsidian
+*/.obsidian/
