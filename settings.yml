@@ -28,5 +28,3 @@ packages:
   - unzip
   - tar
   - dconf
-  - python3-psutil  # Модуль Ansible для настройки GNOME
-  - python3-gobject-base
