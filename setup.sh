@@ -9,9 +9,17 @@ fi
 
 # Вход через браузер требует интерактивного терминала.
 if [[ ${1:-} == login ]]; then
-    if ! gh auth status --hostname github.com; then
-        gh auth login --hostname github.com --web --git-protocol ssh --skip-ssh-key
-    fi
+    export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
+    case "${2:-github}" in
+        codex) codex login status || codex login ;;
+        opencode) opencode auth login opencode ;;
+        github)
+            if ! gh auth status --hostname github.com; then
+                gh auth login --hostname github.com --web --git-protocol ssh --skip-ssh-key
+            fi
+            ;;
+        *) echo "Доступны github, codex и opencode"; exit 1 ;;
+    esac
     exit 0
 fi
 
@@ -19,7 +27,7 @@ fi
 case "${1:-}" in
     preview) exec ./preview.sh ;;
     check) exec ansible-playbook main.yml --syntax-check ;;
-    theme|verify|git|fonts|folders|network|secrets)
+    ai|theme|verify|git|fonts|folders|network|secrets)
         tag=$1
         shift
         exec ansible-playbook main.yml --tags "$tag" "$@"

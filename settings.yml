@@ -4,15 +4,15 @@ home_dir: "{{ ansible_facts.env.HOME }}"
 git_name: ""
 git_email: ""
 
-# UUID раздела из lsblk -f. Пустое значение отключает импорт.
-usb_uuid: ""
+# Откройте флешку secrets_vault в файловом менеджере.
+vault_dir: "/run/media/{{ ansible_facts.user_id }}/secrets_vault/workspace-setup"
 key_name: home-pc
 
 # Раскомментируйте и замените адреса и логины своими.
 # Для каждого адреса добавьте проверенный ключ в ssh/known_hosts на флешке.
 ssh_hosts: []
-#  - {alias: server, address: 192.168.1.10, user: admin}
-#  - {alias: router, address: 192.168.1.1, user: admin}
+  - {alias: home-server, address: 192.168.111.10, user: dionisiu}
+  - {alias: home-router, address: 192.168.111.1, user: dionisiu}
 
 sites:
   - https://github.com

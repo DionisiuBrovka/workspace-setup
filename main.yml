@@ -45,7 +45,20 @@
 
     - import_tasks: playbooks/secrets.yml
       tags: [secrets]
-      when: usb_uuid | length > 0 and not ansible_check_mode
+      vars:
+        folder: ssh
+        required_files: ["{{ key_name }}", "{{ key_name }}.pub"]
+        destination: "{{ home_dir }}/.ssh"
+
+    - import_tasks: playbooks/ai.yml
+      tags: [ai]
+
+    - import_tasks: playbooks/secrets.yml
+      tags: [secrets, ai]
+      vars:
+        folder: opencode
+        required_files: [knorina-llm.key, knorina-tools.key, opencode.json]
+        destination: "{{ home_dir }}/.config/opencode"
 
     - import_tasks: playbooks/network.yml
       tags: [network]

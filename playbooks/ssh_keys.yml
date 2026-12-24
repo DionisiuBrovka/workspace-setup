@@ -1,56 +1,8 @@
 ---
-# Сначала проверяем оба файла. При конфликте ничего не копируем.
-- name: Проверяем наличие и контрольные суммы ключей на флешке
-  ansible.builtin.stat:
-    path: "{{ key_source }}/{{ item }}"
-  loop: ["{{ key_name }}", "{{ key_name }}.pub"]
-  register: original
-  no_log: true
-
-- name: Проверяем существующие файлы
-  ansible.builtin.stat:
-    path: "{{ home_dir }}/.ssh/{{ item }}"
-  loop: ["{{ key_name }}", "{{ key_name }}.pub"]
-  register: existing
-  no_log: true
-
-- name: Останавливаемся при отсутствии ключа или несовпадении файлов
-  ansible.builtin.assert:
-    that:
-      - source.isreg | default(false)
-      - not target.exists or (target.isreg and target.checksum == source.checksum)
-    fail_msg: Проверьте пару SSH-ключей. Существующие файлы сохранены.
-  vars:
-    source: "{{ original.results[item].stat }}"
-    target: "{{ existing.results[item].stat }}"
-  loop: [0, 1]
-
-- name: Создаём приватный каталог SSH
-  ansible.builtin.file:
-    path: "{{ home_dir }}/.ssh"
-    state: directory
-    mode: '0700'
-
-- name: Переносим ключи напрямую с флешки без замены существующих
-  ansible.builtin.copy:
-    remote_src: true
-    src: "{{ key_source }}/{{ item }}"
-    dest: "{{ home_dir }}/.ssh/{{ item }}"
-    force: false
-    mode: '0600'
-  loop: ["{{ key_name }}", "{{ key_name }}.pub"]
-  no_log: true
-
-- name: Ограничиваем права и для ранее установленных ключей
-  ansible.builtin.file:
-    path: "{{ home_dir }}/.ssh/{{ item }}"
-    mode: '0600'
-  loop: ["{{ key_name }}", "{{ key_name }}.pub"]
-
 - name: Импортируем проверенные публичные ключи хостов
   ansible.builtin.known_hosts:
     path: "{{ home_dir }}/.ssh/known_hosts"
     name: "{{ item.split()[0] }}"
     key: "{{ item }}"
-  loop: "{{ lookup('file', key_source + '/known_hosts').splitlines() }}"
+  loop: "{{ (lookup('file', vault_dir + '/ssh/known_hosts', errors='ignore') | default('', true)).splitlines() }}"
   when: item | trim | length > 0 and not item.startswith('#')

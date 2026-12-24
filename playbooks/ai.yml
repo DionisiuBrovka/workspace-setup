@@ -1,0 +1,18 @@
+---
+# Запускаем официальные установщики от текущего пользователя.
+- name: Устанавливаем недостающие CLI и проверяем запуск
+  ansible.builtin.shell: |
+    set -e
+    if ! command -v {{ item.name }} >/dev/null; then
+      script=$(curl -fsSL "{{ item.url }}")
+      {{ item.shell }} -c "$script"
+      echo installed
+    fi
+    {{ item.name }} --version
+  environment:
+    PATH: "{{ home_dir }}/.local/bin:{{ home_dir }}/.opencode/bin:{{ ansible_facts.env.PATH }}"
+  loop:
+    - {name: codex, url: "https://chatgpt.com/codex/install.sh", shell: sh}
+    - {name: opencode, url: "https://opencode.ai/v2/install", shell: bash}
+  register: cli
+  changed_when: "'installed' in cli.stdout_lines"

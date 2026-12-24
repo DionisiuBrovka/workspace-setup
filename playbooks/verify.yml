@@ -1,7 +1,9 @@
 ---
 - name: Проверяем наличие программ
   ansible.builtin.command: "which {{ item }}"
-  loop: [git, gh, kitty, fastfetch, eza, yazi, hx]
+  loop: [git, gh, kitty, fastfetch, eza, yazi, hx, codex, opencode]
+  environment:
+    PATH: "{{ home_dir }}/.local/bin:{{ home_dir }}/.opencode/bin:{{ ansible_facts.env.PATH }}"
   register: programs
   changed_when: false
   failed_when: false
@@ -33,7 +35,7 @@
       - "Отсутствуют программы: {{ programs.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
       - "Helix: {{ 'диагностика выполнена' if health.rc == 0 else 'проверьте hx --health' }}"
       - "GitHub: {{ 'вход выполнен' if github.rc == 0 else 'выполните ./setup.sh login' }}"
-      - "Флешка: {{ 'импорт отключён' if not usb_uuid else 'UUID задан' }}"
+      - "Флешка: {{ vault_dir }}"
       - "Домашние устройства: {{ ssh_hosts | length }}"
       - "Git: {{ 'данные заданы' if git_name and git_email else 'имя или почта не заданы в настройках' }}"
       - "Ядро: {{ ansible_facts.kernel }}. Новейшее установленное: {{ target_kernel.stdout | default('не проверялось') }}"

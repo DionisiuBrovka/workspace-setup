@@ -28,21 +28,23 @@ ansible-galaxy collection install community.general
 computer_name: home-pc
 git_name: "Имя Фамилия"
 git_email: "name@example.org"
-usb_uuid: "1234-ABCD"
 ssh_hosts:
   - {alias: server, address: 192.168.1.10, user: admin}
   - {alias: router, address: 192.168.1.1, user: admin}
 ```
 
-Без UUID импорт отключён. Без имени и почты существующие данные Git сохранятся. Чтобы узнать UUID раздела, выполните `lsblk -f`. Зашифрованный раздел сначала разблокируйте. Используйте UUID файловой системы внутри него.
+Без имени и почты существующие данные Git сохранятся.
 
-На доверенной флешке подготовьте каталог `ssh/` с тремя файлами:
+## Флешка secrets_vault
 
-- `home-pc` — закрытый ключ.
-- `home-pc.pub` — его публичная часть.
-- `known_hosts` — проверенные ключи устройств, по одной строке вида `адрес тип_ключа публичный_ключ`. Если устройств нет, оставьте файл пустым.
+Откройте доверенную флешку в файловом менеджере. Скрипт ищет `/run/media/$USER/secrets_vault/workspace-setup/`. Если путь другой, измените `vault_dir` в [settings.yml](settings.yml).
 
-Адрес должен совпадать с `address`. При конфликте личных ключей импорт остановится. Записи хостов обновляются из доверенного файла. Закрытые ключи в проект не кладите.
+В папке `workspace-setup` на флешке есть инструкция `README.md`. Замените `CHANGE_ME` в нужном комплекте. Отсутствующие, пустые и незаполненные комплекты пропускаются независимо. При конфликте с установленным файлом импорт остановится. Заполненные ключи храните на зашифрованном носителе.
+
+| Папка | Что заполнить |
+|---|---|
+| `opencode/` | В `opencode.json` укажите адреса модели и MCP. В `knorina-llm.key` и `knorina-tools.key` вставьте по одному ключу без `Bearer`. |
+| `ssh/` | Замените `home-pc` и `home-pc.pub` парой ключей. В `known_hosts` укажите проверенные ключи устройств или оставьте комментарии. |
 
 ## Применение настроек
 
@@ -61,10 +63,11 @@ ssh_hosts:
 | `./setup.sh --list-tags` | Показывает доступные этапы |
 | `./setup.sh --tags drivers` | Проверяет зеркала, обновляет Fedora и драйверы |
 | `./setup.sh --tags packages,flatpak` | Устанавливает программы, подключает Flathub |
-| `./setup.sh secrets -e @local.yml` | Импортирует ключи с флешки |
+| `./setup.sh secrets` | Импортирует SSH и OpenCode с флешки |
 | `./setup.sh network -e @local.yml` | Настраивает SSH и проверяет сеть |
 | `./setup.sh git -e @local.yml` | Обновляет настройки Git |
 | `./setup.sh folders` | Создаёт домашние папки и недостающие README.md |
+| `./setup.sh ai` | Устанавливает недостающие Codex CLI и OpenCode, проверяет запуск и импортирует профиль OpenCode |
 | `./setup.sh fonts` | Устанавливает шрифты |
 | `./setup.sh theme` | Обновляет конфиги и алиасы |
 | `./setup.sh verify -v` | Показывает диагностику, включая Helix |
@@ -84,3 +87,16 @@ ssh_hosts:
 Ansible полностью генерирует конфиги Fastfetch и Yazi, файлы темы Helix и Kitty. Изменяемые файлы шаблонов сохраняются рядом с резервной копией с датой. В основной конфиг Helix добавляется выбор темы, в Kitty — подключение файла, в Bash и SSH — помеченные блоки.
 
 Для уже установленного профиля Niri из этого проекта укажите `theme_niri: true` в `local.yml` и выполните `./setup.sh theme -e @local.yml`. Это заменит `layout.kdl`, `style.css`, `fuzzel.ini` и `mako.conf` с резервными копиями. Установка самого сеанса Niri и настройка GNOME остались в архиве.
+
+## Codex CLI и OpenCode
+
+Выполните `./setup.sh ai`. Этап входит и в полную установку. Он устанавливает недостающие [Codex](https://developers.openai.com/codex/cli/) и [OpenCode](https://opencode.ai/docs/), затем подключает профиль Knorina с флешки. Файлы в `~/.config/opencode/` получают права `0600`.
+
+Для входа через браузер выполните команды по очереди.
+
+```bash
+./setup.sh login codex
+./setup.sh login opencode
+```
+
+[Codex](https://developers.openai.com/codex/auth/) проверит текущий вход. Для [OpenCode Console](https://opencode.ai/docs/cli/providers/) выберите вход через браузер, если CLI предложит несколько способов. После импорта перезапустите OpenCode и проверьте `knorina/deep` через `/models`, инструменты через `opencode mcp list`.

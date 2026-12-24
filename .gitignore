@@ -6,3 +6,8 @@ __pycache__/
 
 # Персональные параметры рабочей станции
 /local.yml
+
+# Локальные ключи и служебные данные CLI
+*.key
+**/opencode/service.json
+**/opencode/auth.json
