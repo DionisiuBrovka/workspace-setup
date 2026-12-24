@@ -1,6 +1,69 @@
 ---
+- name: Подготовка Fedora
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Проверяем систему и пользователя
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Fedora'
+          - ansible_facts.user_uid != 0
+        fail_msg: Запустите настройку от обычного пользователя Fedora.
+      tags: [always]
 
-- ansible.builtin.import_playbook: playbooks/terminal_setup.yml
-- ansible.builtin.import_playbook: playbooks/3d_print_setup.yml
-- ansible.builtin.import_playbook: playbooks/niri_setup.yml
-  tags: [never, niri]
+    - name: Проверяем DNS зеркал Fedora
+      ansible.builtin.command: getent hosts mirrors.fedoraproject.org
+      changed_when: false
+      check_mode: false
+      tags: [preflight, drivers, packages]
+
+    - name: Проверяем доступ к списку зеркал
+      ansible.builtin.uri:
+        url: "https://mirrors.fedoraproject.org/metalink?repo=fedora-{{ ansible_facts.distribution_major_version }}&arch={{ ansible_facts.architecture }}"
+        timeout: 15
+      check_mode: false
+      tags: [preflight, drivers, packages]
+
+- import_playbook: playbooks/drivers.yml
+  tags: [drivers]
+
+- name: Настройка рабочего места
+  hosts: localhost
+  connection: local
+  vars_files:
+    - settings.yml
+    - themes/foo.yml
+  tasks:
+    - name: Устанавливаем имя компьютера
+      ansible.builtin.hostname:
+        name: "{{ computer_name }}"
+      become: true
+      tags: [system]
+
+    - import_tasks: playbooks/secrets.yml
+      tags: [secrets]
+      when: usb_uuid | length > 0 and not ansible_check_mode
+
+    - import_tasks: playbooks/network.yml
+      tags: [network]
+
+    - import_tasks: playbooks/packages.yml
+      tags: [packages]
+      become: true
+
+    - import_tasks: playbooks/flatpak.yml
+      tags: [flatpak]
+      become: true
+      when: not ansible_check_mode
+
+    - import_tasks: playbooks/fonts.yml
+      tags: [fonts]
+
+    - import_tasks: playbooks/theme.yml
+      tags: [theme]
+
+    - import_tasks: playbooks/git.yml
+      tags: [git]
+
+    - import_tasks: playbooks/verify.yml
+      tags: [verify]

@@ -1,0 +1,17 @@
+---
+# Меняем только перечисленные параметры, сохраняем остальные настройки Git.
+- name: Настраиваем Git
+  community.general.git_config:
+    scope: global
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+  environment:
+    GIT_CONFIG_GLOBAL: "{{ home_dir }}/.gitconfig"
+  loop:
+    - {key: user.name, value: "{{ git_name }}"}
+    - {key: user.email, value: "{{ git_email }}"}
+    - {key: core.editor, value: hx}
+    - {key: init.defaultBranch, value: main}
+    - {key: alias.lg, value: "log --oneline --graph --decorate --all"}
+    - {key: alias.last, value: "log -1 --stat"}
+  when: item.value | length > 0

@@ -1,0 +1,40 @@
+---
+- name: Проверяем наличие программ
+  ansible.builtin.command: "which {{ item }}"
+  loop: [git, gh, kitty, fastfetch, eza, yazi, hx]
+  register: programs
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Проверяем Helix
+  ansible.builtin.command: hx --health
+  register: health
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Показываем подробную диагностику при запуске с -v
+  ansible.builtin.debug:
+    var: health.stdout_lines
+    verbosity: 1
+
+- name: Проверяем авторизацию GitHub без вывода данных аккаунта
+  ansible.builtin.command: gh auth status --hostname github.com
+  register: github
+  changed_when: false
+  failed_when: false
+  no_log: true
+  check_mode: false
+
+- name: Итог настройки
+  ansible.builtin.debug:
+    msg:
+      - "Отсутствуют программы: {{ programs.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+      - "Helix: {{ 'диагностика выполнена' if health.rc == 0 else 'проверьте hx --health' }}"
+      - "GitHub: {{ 'вход выполнен' if github.rc == 0 else 'выполните ./setup.sh login' }}"
+      - "Флешка: {{ 'импорт отключён' if not usb_uuid else 'UUID задан' }}"
+      - "Домашние устройства: {{ ssh_hosts | length }}"
+      - "Git: {{ 'данные заданы' if git_name and git_email else 'имя или почта не заданы в настройках' }}"
+      - "Ядро: {{ ansible_facts.kernel }}. Новейшее установленное: {{ target_kernel.stdout | default('не проверялось') }}"
+      - "Перезагрузка: {{ ('нужна' if reboot_needed else 'не требуется') if reboot_needed is defined else 'запустите этап drivers для проверки' }}"

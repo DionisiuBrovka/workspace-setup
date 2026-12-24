@@ -1,0 +1,12 @@
+---
+- name: Подключаем COPR для Yazi
+  community.general.copr:
+    name: lihaohong/yazi
+    state: enabled
+
+# В режиме --check новый COPR ещё не доступен для поиска пакетов.
+- name: Устанавливаем программы из settings.yml
+  ansible.builtin.dnf5:
+    name: "{{ packages }}"
+    state: present
+  when: not ansible_check_mode

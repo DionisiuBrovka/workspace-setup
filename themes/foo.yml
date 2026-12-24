@@ -1,0 +1,35 @@
+# Adwaita Dark · libadwaita 1.10. GNOME принимает имя акцента, приложения — HEX.
+gnome_accent: green
+colors:
+  background: "#1d1d20"  # область содержимого
+  window: "#222226"
+  surface: "#2e2e32"     # панели
+  foreground: "#ffffff"
+  muted: "#b0afb5"
+  accent: "#3a944a"      # зелёная заливка
+  accent_text: "#8de698" # текст и значки на тёмном фоне
+  selection: "#26412e"   # приглушённый зелёный под выделенным текстом
+  secondary: "#dc8add"
+  success: "#8ff0a4"
+  warning: "#f8e45c"
+  error: "#ff7b63"
+  info: "#99c1f1"
+
+# ANSI 0–7 и 8–15. Зелёный и синий остаются на своих местах.
+ansi:
+  - "#241f31"
+  - "#ed333b"
+  - "{{ colors.accent }}"
+  - "#f5c211"
+  - "#3584e4"
+  - "#c061cb"
+  - "#33c7de"
+  - "#deddda"
+  - "#77767b"
+  - "{{ colors.error }}"
+  - "{{ colors.accent_text }}"
+  - "{{ colors.warning }}"
+  - "#62a0ea"
+  - "{{ colors.secondary }}"
+  - "#93ddc2"
+  - "{{ colors.foreground }}"

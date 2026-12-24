@@ -1,0 +1,53 @@
+---
+
+- name: system_setup - Базовые параметры системы без GNOME
+  hosts: localhost
+  connection: local
+
+  vars:
+    # Пустая строка означает, что параметр не меняется. Укажи свои значения.
+    system_timezone: ""  # например: Europe/Moscow
+    system_hostname: ""  # например: workstation
+    system_locale: ""    # например: ru_RU.UTF-8
+
+  tasks:
+
+    - name: Включаем firewalld
+      become: true
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Проверяем режим SELinux
+      ansible.builtin.command: getenforce
+      register: selinux_state
+      changed_when: false
+
+    - name: Показываем режим SELinux
+      ansible.builtin.debug:
+        msg: "SELinux: {{ selinux_state.stdout }}. Смена режима не выполняется playbook'ом."
+
+    - name: Проверяем текущую локаль
+      ansible.builtin.command: localectl status
+      register: localectl_status
+      changed_when: false
+
+    - name: Устанавливаем часовой пояс
+      become: true
+      community.general.timezone:
+        name: "{{ system_timezone }}"
+      when: system_timezone | length > 0
+
+    - name: Устанавливаем имя компьютера
+      become: true
+      ansible.builtin.hostname:
+        name: "{{ system_hostname }}"
+      when: system_hostname | length > 0
+
+    - name: Устанавливаем локаль
+      become: true
+      ansible.builtin.command: "localectl set-locale LANG={{ system_locale }}"
+      when:
+        - system_locale | length > 0
+        - system_locale not in localectl_status.stdout

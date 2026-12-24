@@ -1,0 +1,33 @@
+# Личные значения можно переопределять через -e @local.yml
+computer_name: home-pc
+home_dir: "{{ ansible_facts.env.HOME }}"
+git_name: ""
+git_email: ""
+
+# UUID раздела из lsblk -f. Пустое значение отключает импорт.
+usb_uuid: ""
+key_name: home-pc
+
+# Раскомментируйте и замените адреса и логины своими.
+# Для каждого адреса добавьте проверенный ключ в ssh/known_hosts на флешке.
+ssh_hosts: []
+#  - {alias: server, address: 192.168.1.10, user: admin}
+#  - {alias: router, address: 192.168.1.1, user: admin}
+
+sites:
+  - https://github.com
+  - https://flathub.org
+
+packages:
+  - git
+  - gh
+  - kitty
+  - fastfetch
+  - eza
+  - yazi
+  - helix
+  - fontconfig
+  - flatpak
+
+# Включайте только для уже установленного профиля Niri из этого проекта.
+theme_niri: false

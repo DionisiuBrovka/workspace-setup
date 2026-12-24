@@ -1,0 +1,24 @@
+---
+- name: Подключаем системный Flathub
+  community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+    method: system
+    state: present
+
+- name: Узнаём источники приложений и сред выполнения
+  ansible.builtin.command: flatpak list --system --columns=origin
+  register: origins
+  changed_when: false
+
+- name: Удаляем только неиспользуемый системный репозиторий Fedora
+  community.general.flatpak_remote:
+    name: fedora
+    method: system
+    state: absent
+  when: "'fedora' not in origins.stdout_lines"
+
+- name: Предупреждаем о зависимостях
+  ansible.builtin.debug:
+    msg: Репозиторий Fedora оставлен. Проверьте flatpak list --system --columns=application,origin.
+  when: "'fedora' in origins.stdout_lines"

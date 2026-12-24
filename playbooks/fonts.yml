@@ -1,0 +1,19 @@
+---
+- name: Создаём каталог шрифтов
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/fonts"
+    state: directory
+    mode: '0755'
+
+- name: Устанавливаем FiraCode Nerd Font для текущего пользователя
+  ansible.builtin.copy:
+    src: FiraCodeNerdFont
+    dest: "{{ home_dir }}/.local/share/fonts/"
+    mode: '0644'
+    directory_mode: '0755'
+  register: fonts
+
+- name: Обновляем кеш после изменения шрифтов
+  ansible.builtin.command:
+    argv: [fc-cache, -f, "{{ home_dir }}/.local/share/fonts/FiraCodeNerdFont"]
+  when: fonts.changed

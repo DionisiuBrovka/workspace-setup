@@ -1,0 +1,9 @@
+{% for host in ssh_hosts %}
+Host {{ host.alias }}
+    HostName {{ host.address }}
+    User {{ host.user }}
+    IdentityFile ~/.ssh/{{ key_name }}
+    IdentitiesOnly yes
+
+{% endfor %}
+Host *

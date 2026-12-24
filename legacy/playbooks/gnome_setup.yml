@@ -1,0 +1,28 @@
+---
+
+- name: gnome_setup - Настройка GNOME
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars:
+    # Настройки GNOME через dconf. Формат: полный ключ схемы и значение
+    # в формате GVariant. Булевы значения указывай как true или false.
+    # Пример:
+    # gnome_settings:
+    #   - key: org.gnome.desktop.interface color-scheme
+    #     value: "prefer-dark"
+    #   - key: org.gnome.desktop.interface show-battery-percentage
+    #     value: true
+    gnome_settings: []
+
+  tasks:
+
+    - name: Применяем настройки GNOME
+      community.general.dconf:
+        key: "{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+      loop: "{{ gnome_settings }}"
+      loop_control:
+        label: "{{ item.key }}"

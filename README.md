@@ -1,96 +1,79 @@
-![Рабочая станция Fedora 45 · Ansible · GNOME и Niri](docs/workspace.svg)
+# Настройка Fedora Workstation для home-pc
 
-# Настройка Fedora через Ansible
+Порядок действий задаёт [main.yml](main.yml). Этапы лежат в [playbooks/](playbooks/), пояснения к ним — в [плане настройки](docs/Организация%20настройки%20системы.md). Предыдущая версия целиком сохранена в [legacy/](legacy/). Новый запуск не вызывает старые плейбуки.
 
-Три сценария для моей рабочей станции. По умолчанию Ansible настраивает терминал и устанавливает OrcaSlicer. **Niri запускается отдельно** и добавляет второй сеанс рядом с GNOME.
+## Проверка без установки
 
-[Быстрый старт](#быстрый-старт) · [Установка Niri](#установка-niri) · [Горячие клавиши](files/niri/README.md#управление) · [Откат](#откат)
-
-| Сценарий | Что изменится | Запуск через `main.yml` |
-| --- | --- | --- |
-| [Терминал](playbooks/terminal_setup.yml) | Установятся Kitty и eza, в Bash появятся [алиасы](files/bash/eza_bashrc.sh) для списков файлов и дерева каталогов | По умолчанию |
-| [3D-печать](playbooks/3d_print_setup.yml) | Подключится системный Flathub и установится OrcaSlicer | По умолчанию |
-| [Niri](playbooks/niri_setup.yml) | Добавится сеанс Wayland с Waybar, Fuzzel, GTKLock, Mako и готовым оформлением | Только с тегом `niri` |
-
-## Быстрый старт
-
-Профиль проверен на Fedora 45 Workstation с GNOME и GDM. Понадобятся Git, Ansible и Flatpak. Для сценария 3D-печати нужна коллекция `community.general`.
+Из корня проекта от обычного пользователя выполните:
 
 ```bash
-git clone https://github.com/DionisiuBrovka/workspace-setup.git
-cd workspace-setup
-export ANSIBLE_ASK_PASS=False
-ansible-playbook main.yml -K
+./setup.sh check
+./setup.sh preview
 ```
 
-Запускайте команды от обычного пользователя. Ключ `-K` запрашивает пароль sudo для установки пакетов. Переменная `ANSIBLE_ASK_PASS=False` отключает запрос пароля SSH при локальном запуске.
+Первая команда проверяет синтаксис. Вторая дважды создаёт конфиги и шрифты во временной папке, проверяет Bash, JSON и TOML. На втором проходе ожидается `changed=0 failed=0`. Путь к результату появится в терминале. Проверка не подключает флешку, не обращается к домашним устройствам и не устанавливает пакеты.
 
-<details>
-<summary>Как запустить только один сценарий</summary>
-
-Из корня проекта выполните нужную команду.
+Для этих команд уже должны быть установлены Ansible, коллекция `community.general`, Git и fontconfig. При необходимости подготовьте их отдельно:
 
 ```bash
-# Терминал
-ANSIBLE_ASK_PASS=False ansible-playbook playbooks/terminal_setup.yml -K
-
-# 3D-печать
-ANSIBLE_ASK_PASS=False ansible-playbook playbooks/3d_print_setup.yml
-
-# Niri
-ANSIBLE_ASK_PASS=False ansible-playbook playbooks/niri_setup.yml -K
+sudo dnf install ansible-core git fontconfig
+ansible-galaxy collection install community.general
 ```
 
-</details>
+## Личные настройки
 
-## Установка Niri
+Общие параметры и список программ лежат в [settings.yml](settings.yml). Для личных значений создайте в корне `local.yml`. Git его игнорирует. Оставьте только нужные строки и замените примеры своими значениями.
 
-В [профиле](files/niri/README.md) уже есть шрифты FiraCode Nerd Font, значки FiraNiri, обои, меню быстрых настроек и скрипты управления сеансом. Для другого компьютера сначала проверьте [мониторы](files/niri/config/niri/outputs.kdl), [рабочие столы](files/niri/config/niri/workspaces.kdl) и [экран блокировки](files/niri/config/gtklock/config.ini). Сейчас они рассчитаны на HDMI-A-1 и DP-2.
+```yaml
+computer_name: home-pc
+git_name: "Имя Фамилия"
+git_email: "name@example.org"
+usb_uuid: "1234-ABCD"
+ssh_hosts:
+  - {alias: server, address: 192.168.1.10, user: admin}
+  - {alias: router, address: 192.168.1.1, user: admin}
+```
 
-> [!IMPORTANT]
-> Установщик заменяет управляемые файлы целиком, включая общие для GNOME и Niri настройки Kitty и Foot. Предыдущие версии сохраняются в `~/.local/state/niri-setup/`. Существующий фон сохраняется.
+Без UUID импорт отключён. Без имени и почты существующие данные Git сохранятся. Чтобы узнать UUID раздела, выполните `lsblk -f`. Зашифрованный раздел сначала разблокируйте. Используйте UUID файловой системы внутри него.
+
+На доверенной флешке подготовьте каталог `ssh/` с тремя файлами:
+
+- `home-pc` — закрытый ключ.
+- `home-pc.pub` — его публичная часть.
+- `known_hosts` — проверенные ключи устройств, по одной строке вида `адрес тип_ключа публичный_ключ`. Если устройств нет, оставьте файл пустым.
+
+Адрес должен совпадать с `address`. При конфликте личных ключей импорт остановится. Записи хостов обновляются из доверенного файла. Закрытые ключи в проект не кладите.
+
+## Применение настроек
 
 ```bash
-export ANSIBLE_ASK_PASS=False
-
-# Посмотреть изменения
-ansible-playbook main.yml --tags niri -K --check --diff
-
-# Установить сеанс и применить профиль
-ansible-playbook main.yml --tags niri -K
+./setup.sh -e @local.yml
+./setup.sh login
+./setup.sh verify
 ```
 
-Если при проверке не хватает пакетов, Ansible отложит проверку профиля до их установки. После применения выйдите из сеанса, выберите пользователя и откройте меню с шестерёнкой в GDM. Выберите **Niri**. Там же можно вернуться в **GNOME**.
+Если личного файла нет, запускайте `./setup.sh` без `-e @local.yml`. Полный запуск устанавливает недостающие зависимости, запрашивает sudo, обновляет Fedora, меняет hostname и применяет конфиги. Для RTX 4060 установка драйвера зависит от Secure Boot. После обновления ядра перезагрузитесь и проверьте `uname -r` и `nvidia-smi`.
 
-| Сочетание | Действие |
-| --- | --- |
-| <kbd>Win</kbd> + <kbd>Enter</kbd> | Открыть Kitty |
-| <kbd>Win</kbd> + <kbd>D</kbd> | Найти приложение |
-| <kbd>Win</kbd> + <kbd>A</kbd> | Открыть быстрые настройки |
-| <kbd>Win</kbd> + <kbd>O</kbd> | Посмотреть все рабочие столы |
-| <kbd>Win</kbd> + <kbd>Space</kbd> | Сменить раскладку |
-| <kbd>Win</kbd> + <kbd>L</kbd> | Заблокировать сеанс и очистить историю буфера |
+Вход в GitHub вынесен в отдельную команду для подтверждения через браузер. Публичный ключ для Git по SSH должен быть добавлен в аккаунт GitHub. Для домашнего сервера и роутера используйте `ssh server` и `ssh router`.
 
-[Все сочетания клавиш](files/niri/README.md#управление) · [Параметры темы](files/niri/theme.toml) · [Таймеры простоя](files/niri/config/niri/idle.conf)
+| Команда | Что делает |
+|---|---|
+| `./setup.sh --list-tags` | Показывает доступные этапы |
+| `./setup.sh --tags drivers` | Проверяет зеркала, обновляет Fedora и драйверы |
+| `./setup.sh --tags packages,flatpak` | Устанавливает программы, подключает Flathub |
+| `./setup.sh secrets -e @local.yml` | Импортирует ключи с флешки |
+| `./setup.sh network -e @local.yml` | Настраивает SSH и проверяет сеть |
+| `./setup.sh git -e @local.yml` | Обновляет настройки Git |
+| `./setup.sh fonts` | Устанавливает шрифты |
+| `./setup.sh theme` | Обновляет конфиги и алиасы |
+| `./setup.sh verify -v` | Показывает диагностику, включая Helix |
 
-Для голосового ввода установите Handy отдельно. В [папке Handy](files/niri/handy/) есть фрагмент настроек и пример автозапуска. Модели и записи в репозиторий не входят.
+## Как менять оформление
 
-## Проверка профиля
+По умолчанию используется Adwaita Dark с зелёным акцентом. Этап `theme` задаёт в GNOME `prefer-dark` и `green`. Для приложений в палитре разделены заливка `accent` и светлый текст `accent_text`. Команда `preview` пропускает настройки сеанса.
 
-После установки зависимостей из корня проекта можно проверить конфигурацию, сравнить её с текущей и запустить тесты.
+Правьте [палитру](themes/foo.yml) и [шаблоны](templates/), затем выполните `./setup.sh theme` и перезапустите приложения. Алиасы появятся в новом Bash.
 
-```bash
-files/niri/setup.sh check
-files/niri/setup.sh diff
-python3 -B -m unittest discover -s files/niri/tests
-```
+Ansible полностью генерирует конфиги Fastfetch и Yazi, файлы темы Helix и Kitty. Изменяемые файлы шаблонов сохраняются рядом с резервной копией с датой. В основной конфиг Helix добавляется выбор темы, в Kitty — подключение файла, в Bash и SSH — помеченные блоки.
 
-## Откат
-
-Сохраните свежие ручные правки перед откатом. Команда восстанавливает файлы последнего применения профиля Niri. Повторный запуск возвращает ещё одну предыдущую версию.
-
-```bash
-files/niri/setup.sh rollback
-```
-
-Пакеты, шрифты и значки останутся установленными. После отката перезайдите в сеанс.
+Для уже установленного профиля Niri из этого проекта укажите `theme_niri: true` в `local.yml` и выполните `./setup.sh theme -e @local.yml`. Это заменит `layout.kdl`, `style.css`, `fuzzel.ini` и `mako.conf` с резервными копиями. Установка самого сеанса Niri, настройка GNOME и каталогов остались в архиве.

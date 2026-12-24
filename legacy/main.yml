@@ -1,0 +1,10 @@
+---
+
+- ansible.builtin.import_playbook: playbooks/drivers_setup.yml
+  tags: [drivers]
+- ansible.builtin.import_playbook: playbooks/folders_setup.yml
+- ansible.builtin.import_playbook: playbooks/system_setup.yml
+- ansible.builtin.import_playbook: playbooks/software_setup.yml
+- ansible.builtin.import_playbook: playbooks/gnome_setup.yml
+- ansible.builtin.import_playbook: playbooks/niri_setup.yml
+  tags: [never, niri]

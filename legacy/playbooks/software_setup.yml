@@ -1,0 +1,67 @@
+---
+
+- name: software_setup - Комплект ПО
+  hosts: localhost
+  connection: local
+
+  vars:
+    # Системные пакеты. yazi берётся из COPR-репозитория lihaohong/yazi.
+    software_packages:
+      - kitty
+      - eza
+      - yazi
+    # Дополнительный список пакетов: дополняй по мере надобности.
+    extra_packages: []
+    # Приложения Flathub.
+    flatpak_apps:
+      - com.orcaslicer.OrcaSlicer
+
+  tasks:
+
+    - name: Включаем COPR-репозиторий с yazi
+      become: true
+      community.general.copr:
+        name: lihaohong/yazi
+        state: enabled
+
+    - name: Устанавливаем пакеты
+      become: true
+      ansible.builtin.package:
+        name: "{{ software_packages + extra_packages }}"
+        state: present
+
+    - name: Добавляем алиасы eza в bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        marker: "# {mark} EZA CONFIG"
+        block: "{{ lookup('ansible.builtin.file', playbook_dir + '/../files/bash/eza_bashrc.sh') }}"
+
+    - name: Добавляем конфиги yazi
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../files/yazi/config/"
+        dest: "~/.config/yazi/"
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Добавляем алиасы yazi в bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        marker: "# {mark} YAZI CONFIG"
+        block: "{{ lookup('ansible.builtin.file', playbook_dir + '/../files/bash/yazi_bashrc.sh') }}"
+
+    - name: Подключаем системный репозиторий Flathub
+      become: true
+      community.general.flatpak_remote:
+        name: flathub
+        flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+        method: system
+        state: present
+
+    - name: Устанавливаем приложения Flathub
+      community.general.flatpak:
+        name: "{{ item }}"
+        remote: flathub
+        state: present
+      loop: "{{ flatpak_apps }}"

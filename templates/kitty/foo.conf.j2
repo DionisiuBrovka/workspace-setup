@@ -1,0 +1,15 @@
+font_family FiraCode Nerd Font
+foreground {{ colors.foreground }}
+background {{ colors.background }}
+cursor {{ colors.accent_text }}
+selection_background {{ colors.selection }}
+selection_foreground {{ colors.foreground }}
+{% for color in ansi %}
+color{{ loop.index0 }} {{ color }}
+{% endfor %}
+active_border_color {{ colors.accent }}
+active_tab_background {{ colors.accent }}
+active_tab_foreground {{ colors.foreground }}
+inactive_tab_background {{ colors.surface }}
+inactive_tab_foreground {{ colors.muted }}
+tab_bar_background {{ colors.window }}
