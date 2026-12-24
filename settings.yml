@@ -8,9 +8,9 @@ git_email: ""
 vault_dir: "/run/media/{{ ansible_facts.user_id }}/secrets_vault/workspace-setup"
 key_name: home-pc
 
-# Раскомментируйте и замените адреса и логины своими.
+# Если устройства не нужны, удалите обе строки ниже и задайте ssh_hosts: [].
 # Для каждого адреса добавьте проверенный ключ в ssh/known_hosts на флешке.
-ssh_hosts: []
+ssh_hosts:
   - {alias: home-server, address: 192.168.111.10, user: dionisiu}
   - {alias: home-router, address: 192.168.111.1, user: dionisiu}
 
@@ -28,6 +28,12 @@ packages:
   - helix
   - fontconfig
   - flatpak
+  - which
+  - unzip
+  - tar
+  - dconf
+  - python3-psutil  # Модуль Ansible для настройки GNOME
+  - python3-gobject-base
 
 # Включайте только для уже установленного профиля Niri из этого проекта.
 theme_niri: false

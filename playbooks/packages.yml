@@ -1,10 +1,16 @@
 ---
-- name: Подключаем COPR для Yazi
-  community.general.copr:
-    name: lihaohong/yazi
-    state: enabled
+# Используем встроенную команду DNF5 без зависимости от старого python3-dnf.
+- name: Устанавливаем расширение DNF5 для COPR
+  ansible.builtin.dnf5:
+    name: dnf5-plugins
+    state: present
 
-# В режиме --check новый COPR ещё не доступен для поиска пакетов.
+- name: Подключаем COPR для Yazi
+  ansible.builtin.command: dnf5 -y copr enable lihaohong/yazi
+  args:
+    creates: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:lihaohong:yazi.repo
+  when: "'yazi' in packages"
+
 - name: Устанавливаем программы из settings.yml
   ansible.builtin.dnf5:
     name: "{{ packages }}"
