@@ -40,6 +40,9 @@
       become: true
       tags: [system]
 
+    - import_tasks: playbooks/folders.yml
+      tags: [folders]
+
     - import_tasks: playbooks/secrets.yml
       tags: [secrets]
       when: usb_uuid | length > 0 and not ansible_check_mode

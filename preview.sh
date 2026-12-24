@@ -10,7 +10,7 @@ export GIT_CONFIG_GLOBAL="$preview/.gitconfig"
 
 for run in 1 2; do
     echo "Проход $run из 2"
-    ansible-playbook main.yml --tags fonts,theme,git,network \
+    ansible-playbook main.yml --tags folders,fonts,theme,git,network \
         -e "home_dir=$preview" \
         -e '{"theme_niri":true,"sites":[],"ssh_hosts":[{"alias":"server","address":"192.0.2.1","user":"demo"}]}' \
         --skip-tags online

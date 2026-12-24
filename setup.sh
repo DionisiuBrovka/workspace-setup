@@ -19,7 +19,7 @@ fi
 case "${1:-}" in
     preview) exec ./preview.sh ;;
     check) exec ansible-playbook main.yml --syntax-check ;;
-    theme|verify|git|fonts|network|secrets)
+    theme|verify|git|fonts|folders|network|secrets)
         tag=$1
         shift
         exec ansible-playbook main.yml --tags "$tag" "$@"

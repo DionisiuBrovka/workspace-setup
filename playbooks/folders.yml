@@ -1,0 +1,20 @@
+---
+- name: Загружаем список папок и описания
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/vars/folders.yml"
+
+# Не меняем права уже существующих каталогов.
+- name: Создаём недостающие папки в домашнем каталоге
+  ansible.builtin.file:
+    path: "{{ home_dir }}/{{ item }}"
+    state: directory
+  loop: "{{ user_folders.keys() | list }}"
+
+- name: Добавляем README, если в папке его ещё нет
+  ansible.builtin.template:
+    src: folder-readme.md.j2
+    dest: "{{ home_dir }}/{{ item.key }}/README.md"
+    force: false
+  loop: "{{ user_folders | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
