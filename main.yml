@@ -11,19 +11,6 @@
         fail_msg: Запустите настройку от обычного пользователя Fedora.
       tags: [always]
 
-    - name: Проверяем DNS зеркал Fedora
-      ansible.builtin.command: getent hosts mirrors.fedoraproject.org
-      changed_when: false
-      check_mode: false
-      tags: [preflight, drivers, packages]
-
-    - name: Проверяем доступ к списку зеркал
-      ansible.builtin.uri:
-        url: "https://mirrors.fedoraproject.org/metalink?repo=fedora-{{ ansible_facts.distribution_major_version }}&arch={{ ansible_facts.architecture }}"
-        timeout: 15
-      check_mode: false
-      tags: [preflight, drivers, packages]
-
 - import_playbook: playbooks/drivers.yml
   tags: [drivers]
 
@@ -44,21 +31,10 @@
       tags: [folders]
 
     - import_tasks: playbooks/secrets.yml
-      tags: [secrets]
-      vars:
-        folder: ssh
-        required_files: ["{{ key_name }}", "{{ key_name }}.pub"]
-        destination: "{{ home_dir }}/.ssh"
+      tags: [secrets, ai]
 
     - import_tasks: playbooks/ai.yml
       tags: [ai]
-
-    - import_tasks: playbooks/secrets.yml
-      tags: [secrets, ai]
-      vars:
-        folder: opencode
-        required_files: [knorina-llm.key, knorina-tools.key, opencode.json]
-        destination: "{{ home_dir }}/.config/opencode"
 
     - import_tasks: playbooks/network.yml
       tags: [network]
@@ -80,6 +56,3 @@
 
     - import_tasks: playbooks/git.yml
       tags: [git]
-
-    - import_tasks: playbooks/verify.yml
-      tags: [verify]

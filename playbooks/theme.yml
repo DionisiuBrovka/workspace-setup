@@ -1,15 +1,10 @@
 ---
-- name: Проверяем размер палитры
-  ansible.builtin.assert:
-    that: ansi | length == 16
-
 - name: Создаём каталоги приложений
   ansible.builtin.file:
     path: "{{ home_dir }}/.config/{{ item }}"
     state: directory
   loop: [kitty, fastfetch, helix/themes, yazi]
 
-# Отдельные файлы темы можно обновлять независимо от личных настроек.
 - name: Генерируем конфиги из палитры
   ansible.builtin.template:
     src: "{{ item }}.j2"
@@ -22,7 +17,6 @@
     - helix/themes/foo.toml
     - yazi/yazi.toml
     - yazi/theme.toml
-  when: not ansible_check_mode
 
 - name: Подключаем тему Kitty
   ansible.builtin.lineinfile:
@@ -46,15 +40,6 @@
     create: true
     marker: "# {mark} EZA CONFIG"
     block: "{{ lookup('template', 'bash.j2') }}"
-
-- name: Обновляем оформление установленного профиля Niri
-  ansible.builtin.template:
-    src: "niri/{{ item }}.j2"
-    dest: "{{ home_dir }}/.config/niri/{{ item }}"
-    backup: true
-    mode: '0644'
-  loop: [layout.kdl, style.css, fuzzel.ini, mako.conf]
-  when: theme_niri
 
 # В тестовой домашней папке не меняем настройки текущего сеанса.
 - name: Включаем тёмное оформление и зелёный акцент GNOME

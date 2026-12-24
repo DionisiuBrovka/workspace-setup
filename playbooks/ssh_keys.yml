@@ -1,8 +1,0 @@
----
-- name: Импортируем проверенные публичные ключи хостов
-  ansible.builtin.known_hosts:
-    path: "{{ home_dir }}/.ssh/known_hosts"
-    name: "{{ item.split()[0] }}"
-    key: "{{ item }}"
-  loop: "{{ (lookup('file', vault_dir + '/ssh/known_hosts', errors='ignore') | default('', true)).splitlines() }}"
-  when: item | trim | length > 0 and not item.startswith('#')

@@ -14,10 +14,6 @@ ssh_hosts:
   - {alias: home-server, address: 192.168.111.10, user: dionisiu}
   - {alias: home-router, address: 192.168.111.1, user: dionisiu}
 
-sites:
-  - https://github.com
-  - https://flathub.org
-
 packages:
   - git
   - gh
@@ -34,6 +30,3 @@ packages:
   - dconf
   - python3-psutil  # Модуль Ansible для настройки GNOME
   - python3-gobject-base
-
-# Включайте только для уже установленного профиля Niri из этого проекта.
-theme_niri: false

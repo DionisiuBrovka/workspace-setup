@@ -1,8 +1,0 @@
-include "input.kdl"
-include "outputs.kdl"
-include "workspaces.kdl"
-include "layout.kdl"
-include "rules.kdl"
-include "startup.kdl"
-include "binds.kdl"
-include "wheel.kdl"

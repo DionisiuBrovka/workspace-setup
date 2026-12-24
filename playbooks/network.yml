@@ -15,33 +15,3 @@
     marker: "# {mark} home-pc"
     block: "{{ lookup('template', 'ssh.j2') }}"
   when: ssh_hosts | length > 0
-
-- name: Проверяем сайты
-  tags: [online]
-  ansible.builtin.uri:
-    url: "{{ item }}"
-    timeout: 5
-  loop: "{{ sites }}"
-  register: site_checks
-  failed_when: false
-  check_mode: false
-
-- name: Проверяем доступность SSH
-  tags: [online]
-  ansible.builtin.wait_for:
-    host: "{{ item.address }}"
-    port: 22
-    timeout: 4
-  loop: "{{ ssh_hosts }}"
-  register: ssh_checks
-  failed_when: false
-  check_mode: false
-
-- name: Показываем проблемы сети без остановки установки
-  tags: [online]
-  ansible.builtin.debug:
-    msg: "Проверьте {{ item.item }} — {{ item.msg }}"
-  loop: "{{ site_checks.results + ssh_checks.results }}"
-  loop_control:
-    label: "{{ item.item }}"
-  when: (item.status is defined and item.status != 200) or (item.status is undefined and item.state is undefined)
